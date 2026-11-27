@@ -306,7 +306,7 @@
           <div class="chips" style="margin-top:10px" id="concerns">${EWA.CONCERNS.map((t) => `<button class="chip" aria-pressed="${p.concerns.includes(t)}" data-v="${t}">${t}</button>`).join('')}</div>
           <p class="tiny" style="margin-top:8px">Used only to suggest products. We don’t diagnose skin conditions.</p></div>
         <div><h2 class="h3">Where will you wear it?</h2>
-          <select class="select" id="city" style="margin-top:10px" aria-label="City"><option value="">Choose a city (optional)</option>${CITIES.map((x) => `<option value="${x.id}" ${p.city === x.id ? 'selected' : ''}>${x.name}</option>`).join('')}</select>
+          <select class="select" id="city" style="margin-top:10px" aria-label="City"><option value="">Choose a city</option>${CITIES.map((x) => `<option value="${x.id}" ${p.city === x.id ? 'selected' : ''}>${x.name}</option>`).join('')}</select>
           ${c ? `<div class="weather" style="margin-top:12px"><span class="big">${c.temp}°</span><div><b>${c.name}</b><div class="small">Humidity ${c.humidity}% · UV ${c.uv}</div><div class="small" style="color:var(--ink)">${climate().text}</div></div></div><p class="tiny" style="margin-top:6px">Typical conditions — sample data in this prototype.</p>` : ''}
         </div>
       </div>
