@@ -469,6 +469,7 @@
       <p class="eyebrow" style="margin-top:8px">Your recommendations</p>
       <h1 class="h1" style="margin-top:6px"><span id="cat-title">Foundations</span> <em>picked for you</em>.</h1>
       <div class="tabs" id="cats" role="tablist" aria-label="Product category">${EWA.CATEGORIES.map((c) => `<button class="tab" role="tab" data-cat="${c.id}" aria-selected="${c.id === S.category}" ${c.soon ? 'disabled' : ''}>${c.label}${c.soon ? '<span class="soon">Soon</span>' : ''}</button>`).join('')}</div>
+      <div class="home-top">
       <a class="me-card" href="#/results">
         <span class="avatar" id="me"></span>
         <span class="me-body"><b>${EWA.DEPTH_NAMES[a.depth]} skin · ${cap1(tone())} undertone</b>
@@ -477,6 +478,7 @@
         <span class="me-go">My skin ${ic('back').replace('<svg', '<svg style="transform:rotate(180deg);width:16px;height:16px"')}</span>
       </a>
       <label class="search" style="margin-top:16px">${ic('search')}<input id="q" type="search" placeholder="Search brand or product" value="${S.query.replace(/"/g, '&quot;')}" aria-label="Search"></label>
+      </div>
       <div class="chips scroll" style="margin-top:12px" id="filters">${Object.keys(FILTERS).map((f) => `<button class="chip" aria-pressed="${S.filters.has(f)}" data-f="${f}">${f}</button>`).join('')}</div>
       ${cl ? `<div class="weather" style="margin-top:14px"><span class="big">${city().temp}°</span><div class="small" style="color:var(--ink)">${cl.text}</div></div>` : ''}
       <p class="small" style="margin:16px 0 12px" id="count"></p>
