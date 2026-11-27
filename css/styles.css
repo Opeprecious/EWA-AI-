@@ -471,3 +471,6 @@ body { background: var(--surface); }
   .sliders { max-width: 680px; gap: 3.2%; }
   .slider-track, .slider-b .slider-track { gap: 16px; }
 }
+
+/* Welcome steps: no divider lines between items */
+.w-rest .list li { border-bottom: 0; }
