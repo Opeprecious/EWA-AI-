@@ -9,7 +9,7 @@
     consent: false, photos: [null, null], demo: [false, false], demoModel: null, quality: [null, null],
     analysis: null, toneOverride: null, toneVote: null,
     profile: { type: null, concerns: [], city: null },
-    saved: [], filters: new Set(), query: ''
+    saved: [], filters: new Set(), query: '', category: 'foundation'
   });
   let S = fresh();
 
@@ -39,7 +39,7 @@
     const photos = await Promise.all(d.photoData.map(load));
     if (!photos[0]) return;
     Object.assign(S, { consent: true, profile: d.profile, analysis: d.analysis, toneOverride: d.toneOverride, toneVote: d.toneVote, demo: d.demo, quality: d.quality, photoData: d.photoData, photos });
-    S.saved = (d.saved || []).map((s) => ({ ...s, thumb: EWA.engine.tryOn(photos[0], d.analysis.rgb, EWA.color.hex2rgb(s.hex), 0.55) }));
+    S.saved = (d.saved || []).filter((s) => EWA.PRODUCTS.some((p) => p.id === s.pid)).map((s) => ({ ...s, thumb: EWA.engine.tryOn(photos[0], d.analysis.rgb, EWA.color.hex2rgb(s.hex), 0.55) }));
   };
   let cam = { stream: null, timer: null };
   let cap = { step: 0, pending: null, pendingDemo: false, q: null };
@@ -103,9 +103,12 @@
     return 4;
   };
   const pct = (score) => Math.max(40, Math.min(99, Math.round(100 - score * 4)));
+  const catOf = (p) => EWA.CATEGORIES.find((c) => c.id === p.category);
+  const glossOf = (p) => (p.category === 'powder' ? 0.15 : /dewy|satin/i.test(p.finish) ? 0.6 : /natural/i.test(p.finish) ? 0.45 : 0.3);
+  const render = (src, p, shade, coverage) => (catOf(p).zone === 'lips' ? E.lips(src, shade.rgb, Math.min(0.92, coverage + 0.2), glossOf(p)) : E.tryOn(src, S.analysis.rgb, shade.rgb, coverage * catOf(p).wear, glossOf(p), catOf(p).zone));
   const shadesFor = (p) => p.shades.map(([name, hex, t], idx) => {
-    const rgb = C.hex2rgb(hex), lab = C.rgb2lab(rgb), dE = C.deltaE(S.analysis.lab, lab);
-    return { idx, name, hex, rgb, lab, tone: t, depth: C.depthOf(lab), dE, score: dE + tonePenalty(tone(), t) };
+    const rgb = C.hex2rgb(hex), lab = C.rgb2lab(rgb), k = catOf(p), dE = C.deltaE([S.analysis.lab[0] + (k.lift || 0), S.analysis.lab[1], S.analysis.lab[2]], lab);
+    return { idx, name, hex, rgb, lab, tone: t, depth: C.depthOf(lab), dE, score: k.flatter ? 2 + tonePenalty(tone(), t) * 1.6 + Math.max(0, lab[0] - (S.analysis.lab[0] + 10)) * 0.5 : dE + tonePenalty(tone(), t) };
   });
   const ranked = (p) => shadesFor(p).sort((a, b) => a.score - b.score);
   const city = () => CITIES.find((c) => c.id === S.profile.city);
@@ -153,19 +156,16 @@
   const views = {};
 
   views.welcome = () => {
-    const tiles = [['#B07C52', 150, 'Honey'], ['#573322', 110, 'Kola'], ['#8E5D37', 120, 'Caramel'], ['#3D241A', 130, 'Onyx'], ['#96633F', 160, 'Amber'], ['#6A432B', 110, 'Umber'], ['#734A30', 140, 'Mocha'], ['#A8713F', 100, 'Bronze'], ['#4A2B1D', 150, 'Ebony']];
     app.innerHTML = `<section class="screen">
       <header class="bar"><span class="brand" style="margin-left:8px"><i></i>Ewà</span><a class="icon-btn" href="#/help" aria-label="Help">${ic('help')}</a></header>
       <div class="welcome-grid"><div class="w-head">
-      <p class="eyebrow" style="margin-top:12px">Foundation try-on · made for melanin</p>
       <h1 class="display" style="margin-top:10px">See your shade <em>before</em> you buy it.</h1>
-      <p class="lede" style="margin-top:14px">Two guided selfies. Your true tone and undertone. Then try foundations on your own face — from Fenty to brands made in Nigeria.</p>
-      </div><div class="collage" aria-hidden="true">${tiles.map(([c, h, n]) => `<div class="tile" style="background:${c};height:${h}px"><span>${n}</span></div>`).join('')}</div>
+      </div><div class="sliders" aria-hidden="true">${[['a', 'up'], ['b', 'down']].map(([set, dir]) => `<div class="slider slider-${set}"><div class="slider-track ${dir}">${[1, 2, 3, 1, 2, 3].map((n) => `<img src="img/models/model-${set}${n}.jpg" alt="" loading="eager">`).join('')}</div></div>`).join('')}</div>
       <div class="w-rest">
       <ul class="list" style="margin-top:16px">
-        <li><span class="ico">${ic('camera')}</span><div><b>Snap two photos</b><span>Straight on and at 45°, in window light.</span></div></li>
-        <li><span class="ico">${ic('sparkle')}</span><div><b>Meet your true tone</b><span>Depth and undertone, read from your skin — not a filter.</span></div></li>
-        <li><span class="ico">${ic('lr')}</span><div><b>Try before you pay</b><span>Slide between bare skin and each shade.</span></div></li>
+        <li><span class="ico">${ic('camera')}</span><div><b>Choose your Product</b><span>Snap two pictures, straight on and at 45°, in window light.</span></div></li>
+        <li><span class="ico">${ic('sparkle')}</span><div><b>Find your shade match</b><span>See which foundation shades suit your skin tone and undertone.</span></div></li>
+        <li><span class="ico">${ic('lr')}</span><div><b>Try it on your face</b><span>Preview each foundation shade before you buy.</span></div></li>
       </ul>
       <div class="actions">
         <a class="btn btn-red" href="#/consent">Find my match</a>
@@ -351,7 +351,7 @@
 
   views.results = () => {
     const a = S.analysis, t = tone(), conf = confidence();
-    const top = [...PRODUCTS].sort((x, y) => productScore(x) - productScore(y)).slice(0, 3);
+    const top = PRODUCTS.filter((p) => p.category === 'foundation').sort((x, y) => productScore(x) - productScore(y)).slice(0, 3);
     const dots = { warm: '#C98A3C', neutral: '#A9805F', cool: '#A0605A', olive: '#8C8448' };
     app.innerHTML = `<section class="screen has-nav">
       <header class="bar m-only"><span class="brand" style="margin-left:8px"><i></i>Ewà</span><a class="btn btn-soft btn-sm" href="#/capture">Retake</a></header>
@@ -397,6 +397,22 @@
   const bottle = (p, hex) => {
     if (p.image) return `<img class="pack" src="${p.image}" alt="${p.brand} ${p.name}" loading="lazy">`;
     const id = 'g' + p.id.replace(/\W/g, ''), dark = /MAC|Zaron/.test(p.brand), cap = dark ? '#151515' : (p.brand === 'House of Tara' ? '#B08D57' : '#EDEBE7');
+    const label = `<text x="80" y="140" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="${p.brand.length > 10 ? 8.5 : p.brand.length > 6 ? 10.5 : 14}" letter-spacing=".6" fill="#fff" opacity=".95">${p.brand.toUpperCase()}</text>`;
+    const defs = `<defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".22" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs>`;
+    if (p.category === 'concealer') return `<svg class="bottle" viewBox="0 0 160 240" role="img" aria-label="${p.brand} ${p.name} tube">${defs}
+      <ellipse cx="80" cy="228" rx="34" ry="5" fill="#000" opacity=".12"/>
+      <rect x="60" y="10" width="40" height="78" rx="6" fill="${cap}"/><rect x="60" y="10" width="40" height="78" rx="6" fill="url(#${id})"/>
+      <rect x="56" y="88" width="48" height="136" rx="8" fill="${hex}"/><rect x="56" y="88" width="48" height="136" rx="8" fill="url(#${id})"/>
+      <rect x="56" y="88" width="48" height="136" rx="8" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+      <text x="80" y="160" text-anchor="middle" transform="rotate(-90 80 160)" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="${p.brand.length > 10 ? 9 : 12}" letter-spacing="1" fill="#fff" opacity=".95">${p.brand.toUpperCase()}</text>
+    </svg>`;
+    if (p.category === 'powder') return `<svg class="bottle compact" viewBox="0 0 200 200" role="img" aria-label="${p.brand} ${p.name} compact">${defs}
+      <ellipse cx="100" cy="182" rx="74" ry="8" fill="#000" opacity=".12"/>
+      <circle cx="100" cy="100" r="78" fill="${cap === '#EDEBE7' ? '#1B1B1B' : cap}"/>
+      <circle cx="100" cy="100" r="64" fill="${hex}"/><circle cx="100" cy="100" r="64" fill="url(#${id})" opacity=".7"/>
+      <circle cx="100" cy="100" r="64" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>
+      <text x="100" y="104" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="${p.brand.length > 10 ? 10 : 14}" letter-spacing="1" fill="#fff" opacity=".9">${p.brand.toUpperCase()}</text>
+    </svg>`;
     const pump = /Ordinary|Fenty/.test(p.brand);
     return `<svg class="bottle" viewBox="0 0 160 240" role="img" aria-label="${p.brand} ${p.name} bottle">
       <defs>
@@ -422,7 +438,7 @@
     return `<a class="pin" href="#/tryon/${p.id}">
       <div class="pin-art">
         ${bottle(p, best.hex)}
-        <span class="pill pill-red">${pct(best.score)}% match</span>
+        <span class="pill pill-red">${pct(best.score)}% ${catOf(p).fit || 'match'}</span>
         <button class="save ${isSaved(p.id) ? 'on' : ''}" data-save="${p.id}" aria-label="Save ${p.name}">${ic('heart')}</button>
       </div>
       <div class="pin-body"><div class="brand-name">${p.brand}${p.local ? ' · Nigerian brand' : ''}</div><div class="name">${p.name}</div>
@@ -430,7 +446,7 @@
     </a>`;
   };
   const saveLook = (p, shade, coverage) => {
-    const thumb = E.tryOn(S.photos[0], S.analysis.rgb, shade.rgb, coverage || 0.55);
+    const thumb = render(S.photos[0], p, shade, coverage || 0.55);
     S.saved = S.saved.filter((s) => s.pid !== p.id);
     S.saved.unshift({ pid: p.id, shade: shade.name, idx: shade.idx, hex: shade.hex, pct: pct(shade.score), thumb });
   };
@@ -451,7 +467,8 @@
     const facts = [pr.type && pr.type !== 'Not sure' ? pr.type + ' skin' : null, ...pr.concerns, city() ? city().name : null].filter(Boolean);
     app.innerHTML = `<section class="screen has-nav">
       <p class="eyebrow" style="margin-top:8px">Your recommendations</p>
-      <h1 class="h1" style="margin-top:6px">Foundations <em>picked for you</em>.</h1>
+      <h1 class="h1" style="margin-top:6px"><span id="cat-title">Foundations</span> <em>picked for you</em>.</h1>
+      <div class="tabs" id="cats" role="tablist" aria-label="Product category">${EWA.CATEGORIES.map((c) => `<button class="tab" role="tab" data-cat="${c.id}" aria-selected="${c.id === S.category}" ${c.soon ? 'disabled' : ''}>${c.label}${c.soon ? '<span class="soon">Soon</span>' : ''}</button>`).join('')}</div>
       <a class="me-card" href="#/results">
         <span class="avatar" id="me"></span>
         <span class="me-body"><b>${EWA.DEPTH_NAMES[a.depth]} skin · ${cap1(tone())} undertone</b>
@@ -469,18 +486,22 @@
     mount('#me', S.photos[0]);
     const draw = () => {
       const q = S.query.trim().toLowerCase();
-      const list = PRODUCTS.filter((p) => (!q || (p.brand + ' ' + p.name).toLowerCase().includes(q)) && [...S.filters].every((f) => FILTERS[f](p)))
+      const cat = EWA.CATEGORIES.find((c) => c.id === S.category);
+      $('#cat-title').textContent = cat.plural;
+      const list = PRODUCTS.filter((p) => p.category === S.category && (!q || (p.brand + ' ' + p.name).toLowerCase().includes(q)) && [...S.filters].every((f) => FILTERS[f](p)))
         .sort((x, y) => productScore(x) - productScore(y));
-      $('#count').textContent = `${list.length} foundation${list.length === 1 ? '' : 's'} · best match first · ${cap1(tone())} undertone, depth ${S.analysis.depth}`;
+      $('#count').textContent = `${list.length} ${(list.length === 1 ? (cat.one || cat.label) : cat.plural).toLowerCase()} · best ${cat.flatter ? 'suited' : 'match'} first · ${cap1(tone())} undertone, depth ${S.analysis.depth}`;
       $('#grid').innerHTML = list.length ? list.map(pin).join('')
-        : '<div class="empty" style="column-span:all"><b>No foundations match those filters.</b><br>Try removing one.</div>';
+        : '<div class="empty" style="column-span:all"><b>No ' + cat.plural.toLowerCase() + ' match that filter.</b><br>Tap it again to clear it.</div>';
       bindPins();
     };
     $('#q').addEventListener('input', (e) => { S.query = e.target.value; draw(); });
     $$('#filters .chip').forEach((b) => b.addEventListener('click', () => {
-      const f = b.dataset.f; S.filters.has(f) ? S.filters.delete(f) : S.filters.add(f);
-      b.setAttribute('aria-pressed', S.filters.has(f)); draw();
+      const f = b.dataset.f, wasOn = S.filters.has(f);
+      S.filters.clear(); if (!wasOn) S.filters.add(f); // one filter at a time; click the active one to clear it
+      $$('#filters .chip').forEach((x) => x.setAttribute('aria-pressed', S.filters.has(x.dataset.f))); draw();
     }));
+    $$('#cats .tab').forEach((b) => b.addEventListener('click', () => { S.category = b.dataset.cat; if (S.category === 'lips') E.landmarks(S.photos[0]); $$('#cats .tab').forEach((x) => x.setAttribute('aria-selected', x === b)); draw(); }));
     draw();
   };
 
@@ -492,6 +513,7 @@
       const saved = S.saved.find((s) => s.pid === pid);
       T = { pid, idx: saved ? saved.idx : order[0].idx, coverage: 0.55, photo: 0, pos: 50, vote: null };
     }
+    T.pos = 50; // always open with the divider centred
     const bestIdx = order[0].idx;
     app.innerHTML = `<section class="screen">
       ${bar('#/home', 0, `<button class="icon-btn" id="save" aria-label="Save look">${ic('heart')}</button>`)}
@@ -515,7 +537,7 @@
       <div class="chips" style="margin-top:8px" id="cov">${[['Sheer', 0.32], ['Medium', 0.55], ['Full', 0.8]].map(([n, v]) => `<button class="chip" data-c="${v}" aria-pressed="${T.coverage === v}">${n}</button>`).join('')}</div>
       <div id="match" style="margin-top:18px"></div>
       <div class="card" style="margin-top:12px" id="fb"></div>
-      <div class="actions pair"><button class="btn btn-red" id="buy">Find where to buy</button><a class="btn btn-soft" href="#/home">Try another foundation</a></div>
+      <div class="actions pair"><button class="btn btn-red" id="buy">Find where to buy</button><a class="btn btn-soft" href="#/home">Try another ${catOf(p).one || catOf(p).label.toLowerCase()}</a></div>
       <p class="tiny" style="text-align:center;margin-top:12px">A simulation, not a guarantee. Swatch on your jawline in daylight before committing.</p>
       </div></div>
     </section>`;
@@ -524,8 +546,13 @@
     const paint = () => {
       const s = all[T.idx], src = S.photos[T.photo];
       before.getContext('2d').drawImage(src, 0, 0);
-      after.getContext('2d').drawImage(E.tryOn(src, S.analysis.rgb, s.rgb, T.coverage), 0, 0);
+      after.getContext('2d').drawImage(render(src, p, s, T.coverage), 0, 0);
       $('#tag-r').textContent = `Shade ${s.name}`;
+      if (catOf(p).zone === 'lips') {
+        const found = E.cachedLandmarks(src);
+        if (found === undefined) { $('#tag-r').textContent = 'Finding your lips…'; E.landmarks(src).then(() => { if (document.body.contains(after)) paint(); }); }
+        else if (found === null) $('#tag-r').textContent = 'Lips not found in this photo';
+      }
       $$('#rail .shade').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.i === T.idx));
       $$('#cov .chip').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.c === T.coverage));
       $('#save').style.color = S.saved.some((x) => x.pid === pid && x.idx === T.idx) ? 'var(--red)' : '';
@@ -535,7 +562,7 @@
       const close = Math.abs(order[0].score - second.score) < 1.6;
       const toneNote = s.tone === tone() ? `${cap1(s.tone)} undertone — same as yours` : `${cap1(s.tone)} undertone — you read ${tone()}`;
       $('#match').innerHTML = `<div class="card-wash">
-        <div class="row between" style="align-items:flex-end"><div><span class="match-num">${pct(s.score)}<span style="font-size:24px">%</span></span><div class="small match-label">match to your skin</div></div>
+        <div class="row between" style="align-items:flex-end"><div><span class="match-num">${pct(s.score)}<span style="font-size:24px">%</span></span><div class="small match-label">${catOf(p).flatter ? 'suits your undertone and depth' : 'match to your skin'}</div></div>
           <span class="pill ${conf.level === 'High' ? 'pill-green' : conf.level === 'Low' ? 'pill-amber' : 'pill-soft'}">${conf.level} confidence</span></div>
         <dl class="kv" style="margin-top:16px">
           <dt>Colour shift on your skin</dt><dd>ΔE ${shift.toFixed(1)} ± ${conf.range}</dd>
@@ -543,7 +570,7 @@
           <dt>Undertone</dt><dd>${toneNote}</dd>
           <dt>Normalised depth</dt><dd>${s.depth} of 10 · you are ${S.analysis.depth}</dd>
         </dl>
-        ${p.codeNote ? `<p class="tiny" style="margin-top:10px">${p.codeNote}</p>` : ''}
+        ${catOf(p).note ? `<p class="tiny" style="margin-top:10px">${catOf(p).note}</p>` : ''}
       </div>
       ${close ? `<div class="card" style="margin-top:12px"><h3 class="h3">You sit between two shades</h3><p class="small" style="margin:4px 0 12px">Both are within our margin of error. Try each — many people mix them.</p>
         <div class="duo">${[order[0], second].map((o) => `<div style="background:${o.hex}" role="button" tabindex="0" data-pick="${o.idx}">${o.name} · ${pct(o.score)}%</div>`).join('')}</div></div>` : ''}`;

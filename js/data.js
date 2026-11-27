@@ -5,7 +5,7 @@ window.EWA = window.EWA || {};
 
 EWA.PRODUCTS = [
   {
-    id: 'fenty-profiltr', brand: 'Fenty Beauty', name: "Pro Filt'r Soft Matte Longwear",
+    id: 'fenty-profiltr', brand: 'Fenty Beauty', name: "Pro Filt'r Soft Matte Longwear", image: 'img/products/fenty.jpg',
     finish: 'Matte', coverage: 'Medium–full', price: 52000, sweatProof: true, spf: false, local: false,
     shades: [
       ['330', '#B07C52', 'warm'], ['370', '#9E6B43', 'warm'], ['385', '#96633F', 'neutral'],
@@ -14,7 +14,7 @@ EWA.PRODUCTS = [
     ]
   },
   {
-    id: 'mac-studiofix', brand: 'MAC', name: 'Studio Fix Fluid SPF 15',
+    id: 'mac-studiofix', brand: 'MAC', name: 'Studio Fix Fluid SPF 15', image: 'img/products/mac.jpg',
     finish: 'Natural matte', coverage: 'Medium–full', price: 48500, sweatProof: false, spf: true, local: false,
     shades: [
       ['NC45', '#A8713F', 'warm'], ['NC50', '#8F5C34', 'warm'], ['NW45', '#8A5638', 'cool'],
@@ -23,7 +23,7 @@ EWA.PRODUCTS = [
     ]
   },
   {
-    id: 'maybelline-fitme', brand: 'Maybelline', name: 'Fit Me Matte + Poreless',
+    id: 'maybelline-fitme', brand: 'Maybelline', name: 'Fit Me Matte + Poreless', image: 'img/products/maybelline.jpg',
     finish: 'Matte', coverage: 'Medium', price: 14500, sweatProof: true, spf: false, local: false,
     shades: [
       ['330 Toffee', '#A8754C', 'warm'], ['338 Spicy Brown', '#9A6541', 'warm'],
@@ -32,16 +32,23 @@ EWA.PRODUCTS = [
     ]
   },
   {
-    id: 'ordinary-serum', brand: 'The Ordinary', name: 'Serum Foundation',
-    finish: 'Natural', coverage: 'Light–medium', price: 16000, sweatProof: false, spf: false, local: false,
-    codeNote: 'Brand code like “3.2 N” = depth 3.2, N neutral / Y warm / R cool. We normalise every brand to one scale.',
+    id: 'nars-radiant', brand: 'NARS', name: 'Natural Radiant Longwear Foundation', image: 'img/products/nars.jpg',
+    finish: 'Natural', coverage: 'Medium–full', price: 58000, sweatProof: false, spf: false, local: false,
     shades: [
-      ['3.0 R', '#9B6548', 'cool'], ['3.1 Y', '#96673A', 'warm'], ['3.1 R', '#8A573C', 'cool'],
-      ['3.2 N', '#7A4E33', 'neutral'], ['3.2 R', '#6C4130', 'cool'], ['3.3 N', '#573524', 'neutral']
+      ['Macao', '#9B6548', 'cool'], ['New Caledonia', '#96673A', 'warm'], ['Namibia', '#8A573C', 'cool'],
+      ['Zambie', '#7A4E33', 'neutral'], ['Mali', '#6C4130', 'cool'], ['Khartoum', '#573524', 'neutral']
     ]
   },
   {
-    id: 'zaron-matte', brand: 'Zaron', name: 'Mattifying Liquid Foundation',
+    id: 'elf-flawless', brand: 'e.l.f.', name: 'Flawless Satin Foundation', image: 'img/products/elf.jpg',
+    finish: 'Dewy', coverage: 'Medium', price: 11000, sweatProof: false, spf: false, local: false,
+    shades: [
+      ['Tan', '#A9744A', 'warm'], ['Almond', '#98653F', 'neutral'], ['Nutmeg', '#875638', 'cool'],
+      ['Mocha', '#724730', 'neutral'], ['Chestnut', '#5E3926', 'warm'], ['Rich Ebony', '#48291C', 'cool']
+    ]
+  },
+  {
+    id: 'zaron-matte', brand: 'Zaron', name: 'Mattifying Liquid Foundation', image: 'img/products/zaraa.jpg',
     finish: 'Matte', coverage: 'Full', price: 9500, sweatProof: true, spf: false, local: true,
     shades: [
       ['Honey Bronze', '#A06C40', 'warm'], ['Caramel', '#8E5D37', 'warm'], ['Chestnut', '#7B4E30', 'neutral'],
@@ -49,11 +56,82 @@ EWA.PRODUCTS = [
     ]
   },
   {
-    id: 'tara-luminous', brand: 'House of Tara', name: 'Luminous Skin Foundation',
+    id: 'tara-luminous', brand: 'House of Tara', name: 'Luminous Skin Foundation', image: 'img/products/zarah.jpg',
     finish: 'Dewy', coverage: 'Medium', price: 12000, sweatProof: false, spf: true, local: true,
     shades: [
       ['Amber', '#A56F45', 'warm'], ['Tawny', '#91603A', 'olive'], ['Sienna', '#80513A', 'cool'],
       ['Umber', '#6A432B', 'olive'], ['Kola', '#5A3622', 'warm'], ['Onyx', '#432719', 'cool']
+    ]
+  }
+  ,
+  /* ---- Concealers and powders (shades and prices are placeholders) ----
+     Concealers are matched one to two steps lighter than skin; powders are matched to skin and worn sheer. */
+  {
+    id: 'nars-concealer', category: 'concealer', brand: 'NARS', name: 'Radiant Creamy Concealer', image: 'img/products/nars-concealer.jpg',
+    finish: 'Natural', coverage: 'Medium–full', price: 42000, sweatProof: false, spf: false, local: false,
+    shades: [
+      ['Amande', '#A9754F', 'neutral'], ['Hazelnut', '#96633F', 'warm'], ['Walnut', '#855537', 'neutral'],
+      ['Cacao', '#6F4530', 'cool'], ['Dark Coffee', '#58352A', 'cool']
+    ]
+  },
+  {
+    id: 'lagirl-concealer', category: 'concealer', brand: 'L.A. Girl', name: 'HD Pro.Conceal', image: 'img/products/lagirl-concealer.jpg',
+    finish: 'Natural', coverage: 'Full', price: 4500, sweatProof: false, spf: false, local: false,
+    shades: [
+      ['Fawn', '#B5845A', 'warm'], ['Toffee', '#A27148', 'warm'], ['Chestnut', '#8E5E3E', 'neutral'],
+      ['Beautiful Bronze', '#7C4E33', 'warm'], ['Dark Cocoa', '#65402C', 'neutral'], ['Espresso', '#523222', 'cool']
+    ]
+  },
+  {
+    id: 'mac-conceal-palette', category: 'concealer', brand: 'MAC', name: 'Studio Conceal and Correct Palette', image: 'img/products/mac-conceal-palette.jpg',
+    finish: 'Natural', coverage: 'Full', price: 55000, sweatProof: false, spf: false, local: false,
+    shades: [['Medium Deep', '#A8754F', 'neutral'], ['Dark', '#8A5A3C', 'neutral'], ['Deep', '#6E4630', 'warm']]
+  },
+  {
+    id: 'hd-palette', category: 'powder', brand: 'HD', name: 'Powder Palette', image: 'img/products/hd-palette.jpg',
+    finish: 'Matte', coverage: 'Medium', price: 7500, sweatProof: true, spf: false, local: false,
+    shades: [['Fawn', '#D2A67C', 'warm'], ['Toffee', '#C08A47', 'warm'], ['Chestnut', '#B57A3D', 'neutral'], ['Bronze', '#9C6235', 'warm'], ['Ebony', '#B98A2E', 'warm']]
+  },
+  {
+    id: 'zikel-powder-palette', category: 'powder', brand: 'Zikel', name: 'Holy Grail Powder Palette', image: 'img/products/zikel-powder-palette.jpg',
+    finish: 'Matte', coverage: 'Full', price: 9000, sweatProof: true, spf: false, local: true,
+    shades: [
+      ['Almond', '#C49A62', 'neutral'], ['Soft Honey', '#C9953F', 'warm'], ['Sunrise', '#C08A45', 'warm'], ['Golden Bronze', '#B8804A', 'warm'],
+      ['Cafe', '#B07C52', 'neutral'], ['Cappuccino', '#8E5530', 'warm'], ['Noir', '#5A3A28', 'neutral']
+    ]
+  }
+  ,
+  {
+    id: 'huda-powder', category: 'powder', brand: 'Huda Beauty', name: 'Easy Bake Loose Baking & Setting Powder', image: 'img/products/huda-powder.jpg',
+    finish: 'Matte', coverage: 'Light', price: 45000, sweatProof: true, spf: false, local: false,
+    shades: [
+      ['Banana Bread', '#C99A5B', 'warm'], ['Kunafa', '#B8834C', 'warm'], ['Blondie', '#A8744A', 'neutral']
+    ]
+  }
+  ,
+  {
+    id: 'huda-powder-deep', category: 'powder', brand: 'Huda Beauty', name: 'Easy Bake Loose Powder · Deep shades', image: 'img/products/huda-powder-deep.jpg',
+    finish: 'Matte', coverage: 'Light', price: 45000, sweatProof: true, spf: false, local: false,
+    shades: [
+      ['Cinnamon Bun', '#8F5A3A', 'warm'], ['Coffee Cake', '#6E4330', 'cool'], ['Brownie', '#573424', 'neutral']
+    ]
+  }
+  ,
+  /* ---- Lip colours: ranked by how well they suit undertone and depth, not by matching skin ---- */
+  {
+    id: 'mac-lipstick', category: 'lips', brand: 'MAC', name: 'Matte Lipstick', image: 'img/products/mac-lipstick.jpg',
+    finish: 'Matte', coverage: 'Full', price: 32000, sweatProof: false, spf: false, local: false,
+    shades: [
+      ['Chili', '#A63A2E', 'warm'], ['Ruby Woo', '#B0122A', 'cool'], ['Whirl', '#8E5A52', 'neutral'],
+      ['Taupe', '#93503E', 'warm'], ['Mocha', '#A0604F', 'warm'], ['Diva', '#5E1A26', 'cool']
+    ]
+  },
+  {
+    id: 'dior-lipstick', category: 'lips', brand: 'Dior', name: 'Rouge Dior Lipstick', image: 'img/products/dior-lipstick.jpg',
+    finish: 'Satin', coverage: 'Full', price: 65000, sweatProof: false, spf: false, local: false,
+    shades: [
+      ['999', '#B01020', 'neutral'], ['720 Icône', '#B4504A', 'warm'], ['434 Promenade', '#8C4A45', 'neutral'],
+      ['869 Sophisticated', '#8E2E3B', 'cool'], ['964 Ambitious', '#7A2F2A', 'warm'], ['100 Nude Look', '#B9776A', 'cool']
     ]
   }
 ];
@@ -86,3 +164,14 @@ EWA.DEMO_MODELS = [
   { id: 'photo-1765607476376-9574ea76b2ee', label: 'Model 3' }
 ];
 EWA.demoUrl = (id, w, h) => 'https://images.unsplash.com/' + id + '?w=' + w + '&h=' + h + '&fit=facearea&facepad=2.4&q=80';
+
+/* Product categories. `lift` = how many L* units lighter than skin the ideal shade is;
+   `zone` = where try-on paints; `wear` scales coverage; `soon` = planned, needs face landmarks. */
+EWA.PRODUCTS.forEach((p) => { p.category = p.category || 'foundation'; });
+EWA.CATEGORIES = [
+  { id: 'foundation', label: 'Foundation', plural: 'Foundations', lift: 0, zone: 'face', wear: 1, note: '' },
+  { id: 'concealer', label: 'Concealer', plural: 'Concealers', lift: 6, zone: 'undereye', wear: 1, note: 'Concealer is matched one to two steps lighter than your skin, in your undertone, to brighten under the eyes.' },
+  { id: 'powder', label: 'Powder', plural: 'Powders', lift: 0, zone: 'face', wear: 0.6, note: 'Powder is matched to your skin and worn sheer. It mainly evens tone and takes shine down.' },
+  { id: 'lips', label: 'Lips', one: 'lip colour', plural: 'Lip colours', flatter: true, fit: 'suits you', zone: 'lips', wear: 1, note: 'Lip colours are ranked by how well they suit your undertone and depth, not by matching your skin. Lip placement is estimated from the photo.' },
+  { id: 'blush', label: 'Blush', soon: true }, { id: 'bronzer', label: 'Bronzer', soon: true }
+];
